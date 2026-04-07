@@ -2,8 +2,8 @@ import express, { type Express, type Request, type Response } from "express";
 import cors from "cors";
 import http from "http";
 import pinoHttp from "pino-http";
-import router from "./routes";
 import { logger } from "./lib/logger";
+import { HealthCheckResponse } from "@workspace/api-zod";
 
 const app: Express = express();
 
@@ -27,12 +27,19 @@ app.use(
   }),
 );
 app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
 
-app.use("/api", router);
+/* Health check — handled by Express directly, no body parsing needed */
+app.get("/api/healthz", (_req, res) => {
+  const data = HealthCheckResponse.parse({ status: "ok" });
+  res.json(data);
+});
 
-/* Proxy all other requests to the Flask fitness app running on port 5000 */
+/*
+ * Proxy ALL other requests to the Flask fitness app on port 5000.
+ * We deliberately do NOT use express.json() / express.urlencoded() here
+ * so that the raw request body stream is still intact and can be piped
+ * through to Flask without losing the payload.
+ */
 app.use("/", (req: Request, res: Response) => {
   const options = {
     hostname: "127.0.0.1",
@@ -51,14 +58,11 @@ app.use("/", (req: Request, res: Response) => {
   });
 
   proxyReq.on("error", () => {
-    res.status(502).send("Flask app is starting up, please refresh in a moment.");
+    res.status(502).send("App is starting up, please refresh in a moment.");
   });
 
-  if (req.method !== "GET" && req.method !== "HEAD") {
-    req.pipe(proxyReq, { end: true });
-  } else {
-    proxyReq.end();
-  }
+  /* Pipe the raw request body (POST/PUT/PATCH) directly to Flask */
+  req.pipe(proxyReq, { end: true });
 });
 
 export default app;
