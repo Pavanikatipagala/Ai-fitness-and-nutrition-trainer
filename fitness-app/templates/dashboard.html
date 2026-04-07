@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - FitTrainer AI</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="dashboard">
+        <nav class="navbar">
+            <div class="logo">FitTrainer AI</div>
+            <div class="user-info">
+                <span id="nav-username">User</span>
+                <button class="btn-logout" onclick="logout()">Logout</button>
+            </div>
+        </nav>
+
+        <div class="welcome-section">
+            <h2>Welcome back, <span id="welcome-name">User</span>!</h2>
+            <p>Track your fitness, get personalized workouts, and follow your AI-powered diet plan.</p>
+        </div>
+
+        <div class="grid-2">
+            <div class="card">
+                <h3>Your Profile</h3>
+                <div class="profile-grid">
+                    <div class="profile-item">
+                        <div class="label">Name</div>
+                        <div class="value" id="profile-name-val">-</div>
+                    </div>
+                    <div class="profile-item">
+                        <div class="label">Email</div>
+                        <div class="value" id="profile-email-val">-</div>
+                    </div>
+                    <div class="profile-item">
+                        <div class="label">Age</div>
+                        <div class="value" id="profile-age-val">-</div>
+                    </div>
+                    <div class="profile-item">
+                        <div class="label">Gender</div>
+                        <div class="value" id="profile-gender-val">-</div>
+                    </div>
+                    <div class="profile-item">
+                        <div class="label">Height</div>
+                        <div class="value" id="profile-height-val">-</div>
+                    </div>
+                    <div class="profile-item">
+                        <div class="label">Weight</div>
+                        <div class="value" id="profile-weight-val">-</div>
+                    </div>
+                    <div class="profile-item" style="grid-column: span 2;">
+                        <div class="label">Fitness Goal</div>
+                        <div class="value" id="profile-goal-val">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Log Workout</h3>
+                <div id="workout-error" class="error-msg"></div>
+                <div id="workout-success" class="success-msg"></div>
+
+                <div class="workout-form">
+                    <select id="workout-exercise">
+                        <option value="">Select exercise</option>
+                        <option value="Pushups">Pushups</option>
+                        <option value="Squats">Squats</option>
+                        <option value="Plank">Plank</option>
+                        <option value="Lunges">Lunges</option>
+                        <option value="Burpees">Burpees</option>
+                        <option value="Jumping Jacks">Jumping Jacks</option>
+                        <option value="Mountain Climbers">Mountain Climbers</option>
+                        <option value="Pull-ups">Pull-ups</option>
+                        <option value="Deadlifts">Deadlifts</option>
+                        <option value="Bench Press">Bench Press</option>
+                        <option value="Running">Running</option>
+                        <option value="Bicycle Crunches">Bicycle Crunches</option>
+                    </select>
+                    <input type="number" id="workout-reps" placeholder="Reps" min="1">
+                    <button class="btn btn-success" onclick="addWorkout()">Add Workout</button>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" onclick="viewWorkouts()">View Workouts</button>
+                    <button class="btn btn-warning" onclick="getRecommendation()">AI Workout Plan</button>
+                    <button class="btn btn-primary" onclick="getDietPlan()">AI Diet Plan</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="card video-section">
+                <h3>Exercise Demo Videos</h3>
+                <div class="video-select">
+                    <select id="video-exercise-select" onchange="changeVideo()">
+                        <option value="">Select an exercise to watch</option>
+                        <option value="IODxDxX7oi4">Pushups</option>
+                        <option value="aclHkVaku9U">Squats</option>
+                        <option value="ASdvN_XEl_c">Plank</option>
+                        <option value="QOVaHwm-Q6U">Lunges</option>
+                        <option value="c4DAnQ6DtF8">Jumping Jacks</option>
+                        <option value="dZgVxmf6jkA">Burpees</option>
+                        <option value="nmwgirgXLYM">Mountain Climbers</option>
+                        <option value="eGo4IYlbE5g">Pull-ups</option>
+                        <option value="op9kVnSso6Q">Deadlifts</option>
+                        <option value="rT7DgCr-3pg">Bench Press</option>
+                    </select>
+                </div>
+                <div id="video-container" class="hidden">
+                    <h4 id="video-title" style="margin-bottom: 12px;"></h4>
+                    <div class="video-container">
+                        <iframe id="video-iframe" src="" allowfullscreen></iframe>
+                    </div>
+                    <button class="btn btn-secondary" style="margin-top: 12px; width: 100%;" onclick="closeVideo()">Close Video</button>
+                </div>
+            </div>
+
+            <div class="card timer-section">
+                <h3>Workout Timer</h3>
+                <div class="timer-display">
+                    <div class="time" id="timer-time">00:30</div>
+                </div>
+                <div class="timer-controls">
+                    <button class="btn btn-success" id="btn-start-timer" onclick="startTimer()">Start</button>
+                    <button class="btn btn-danger" onclick="stopTimer()">Stop</button>
+                    <button class="btn btn-secondary" onclick="resetTimer()">Reset</button>
+                </div>
+                <div class="timer-presets">
+                    <button class="btn" onclick="setTimer(15)">15s</button>
+                    <button class="btn" onclick="setTimer(30)">30s</button>
+                    <button class="btn" onclick="setTimer(45)">45s</button>
+                    <button class="btn" onclick="setTimer(60)">60s</button>
+                    <button class="btn" onclick="setTimer(90)">90s</button>
+                    <button class="btn" onclick="setTimer(120)">2m</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="results-section">
+            <div id="results-container" class="hidden"></div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', loadDashboard);
+    </script>
+</body>
+</html>
